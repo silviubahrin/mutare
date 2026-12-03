@@ -188,6 +188,13 @@
       "name": "Ionel",
       "createdAt": 1796301640535,
       "updatedAt": 1796301640535
+    },
+    "fb977207-84c": {
+      "claimId": "fb977207-84c",
+      "deskId": 17,
+      "name": "Ralu",
+      "createdAt": 1796301648148,
+      "updatedAt": 1796301648148
     }
   },
   "tombstones": {
