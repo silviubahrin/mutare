@@ -125,6 +125,13 @@
       "name": "Andrea",
       "createdAt": 1796301555282,
       "updatedAt": 1796301555282
+    },
+    "b0200012-78c": {
+      "claimId": "b0200012-78c",
+      "deskId": 17,
+      "name": "Flaviu",
+      "createdAt": 1796301575519,
+      "updatedAt": 1796301575519
     }
   },
   "tombstones": {
