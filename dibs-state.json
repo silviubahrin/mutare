@@ -111,6 +111,13 @@
       "name": "Furnea",
       "createdAt": 1796301543000,
       "updatedAt": 1796301543000
+    },
+    "5b53d3ff-1d9": {
+      "claimId": "5b53d3ff-1d9",
+      "deskId": 17,
+      "name": "Rares",
+      "createdAt": 1796301548907,
+      "updatedAt": 1796301548907
     }
   },
   "tombstones": {
