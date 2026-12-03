@@ -132,6 +132,13 @@
       "name": "Piratu",
       "createdAt": 1796298147223,
       "updatedAt": 1796298147223
+    },
+    "916a0a06-3d7": {
+      "claimId": "916a0a06-3d7",
+      "deskId": 12,
+      "name": "Cristian Chelariu",
+      "createdAt": 1796298283361,
+      "updatedAt": 1796298283361
     }
   },
   "tombstones": {
