@@ -139,6 +139,13 @@
       "name": "Attila",
       "createdAt": 1796301582891,
       "updatedAt": 1796301582891
+    },
+    "a03052b3-d6c": {
+      "claimId": "a03052b3-d6c",
+      "deskId": 17,
+      "name": "Andrej",
+      "createdAt": 1796301589299,
+      "updatedAt": 1796301589299
     }
   },
   "tombstones": {
