@@ -104,45 +104,21 @@ export const CLUSTERS: ClusterSpec[] = [
   },
 ];
 
-export interface CameraTourStop {
-  id: string;
-  label: string;
+export const CAMERA_OVERVIEW: {
   position: [number, number, number];
   target: [number, number, number];
-}
+} = {
+  position: [-8.8, 10.6, 10.8],
+  target: [0.1, 0.35, -0.1],
+};
 
-export const CAMERA_TOUR_STOPS: CameraTourStop[] = [
-  {
-    id: "overview",
-    label: "Ansamblu",
-    position: [-8.8, 10.6, 10.8],
-    target: [0.1, 0.35, -0.1],
-  },
-  {
-    id: "park",
-    label: "Parc",
-    position: [9.4, 5.4, -7.8],
-    target: [2.1, 0.8, -1.8],
-  },
-  {
-    id: "duo",
-    label: "Duo 2",
-    position: [-6.8, 4.4, -6.2],
-    target: [-2.2, 0.8, -2.4],
-  },
-  {
-    id: "entrance",
-    label: "Intrare",
-    position: [-2.4, 5.2, 10.4],
-    target: [-0.4, 0.7, 3.6],
-  },
-  {
-    id: "top",
-    label: "De sus",
-    position: [0.05, 17.5, 0.25],
-    target: [0.05, 0, -0.1],
-  },
-];
+export const CAMERA_PICKING: {
+  position: [number, number, number];
+  target: [number, number, number];
+} = {
+  position: [-6.8, 11.8, 9.2],
+  target: [0.1, 0.35, -0.1],
+};
 
 export const LANDMARKS: LandmarkSpec[] = [
   {

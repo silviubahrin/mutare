@@ -1,14 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Box, ChevronRight, Map as MapIcon, Users, X } from "lucide-react";
 import {
-  ArrowLeft,
-  ArrowRight,
-  Box,
-  ChevronRight,
-  Map as MapIcon,
-  Users,
-} from "lucide-react";
-import {
-  CAMERA_TOUR_STOPS,
+  CAMERA_OVERVIEW,
+  CAMERA_PICKING,
   CLUSTERS,
   DESKS,
 } from "./data/officeLayout";
@@ -30,13 +24,11 @@ import { Blueprint2D } from "./components/Blueprint2D";
 import { DeskSheet } from "./components/DeskSheet";
 import { TeamRosterModal } from "./components/TeamRosterModal";
 
-type JourneyStep = "place" | "tour" | "dibs";
 type ViewMode = "3d" | "2d";
 
 export function App() {
-  const [step, setStep] = useState<JourneyStep>("place");
   const [viewMode, setViewMode] = useState<ViewMode>("3d");
-  const [tourIndex, setTourIndex] = useState(0);
+  const [showIntro, setShowIntro] = useState(true);
   const [selectedDeskId, setSelectedDeskId] = useState<number | null>(null);
   const [hoveredDeskId, setHoveredDeskId] = useState<number | null>(null);
   const [rosterOpen, setRosterOpen] = useState(false);
@@ -44,12 +36,9 @@ export function App() {
   const [userName, setUserName] = useState<string>(() => loadSavedName());
   const [crdt, setCrdt] = useState(() => loadLocalCrdt());
 
-  const crdtRef = useRef(crdt);
-  crdtRef.current = crdt;
-
   const [cameraPose, setCameraPose] = useState<CameraPose>(() => ({
-    position: CAMERA_TOUR_STOPS[0].position,
-    target: CAMERA_TOUR_STOPS[0].target,
+    position: CAMERA_OVERVIEW.position,
+    target: CAMERA_OVERVIEW.target,
     stamp: 1,
   }));
 
@@ -94,8 +83,8 @@ export function App() {
   );
 
   const focusDesk = useCallback((deskId: number) => {
+    setShowIntro(false);
     setSelectedDeskId(deskId);
-    setStep("dibs");
     const desk = DESKS.find((d) => d.id === deskId);
     const cluster = desk ? CLUSTERS.find((c) => c.id === desk.clusterId) : null;
     if (cluster) {
@@ -107,40 +96,11 @@ export function App() {
     }
   }, []);
 
-  const goStep = (nextStep: JourneyStep) => {
-    setStep(nextStep);
-    if (nextStep === "place") {
-      setSelectedDeskId(null);
-      setCameraPose({
-        position: CAMERA_TOUR_STOPS[0].position,
-        target: CAMERA_TOUR_STOPS[0].target,
-        stamp: Date.now(),
-      });
-    } else if (nextStep === "tour") {
-      setSelectedDeskId(null);
-      const stop = CAMERA_TOUR_STOPS[tourIndex];
-      setCameraPose({
-        position: stop.position,
-        target: stop.target,
-        stamp: Date.now(),
-      });
-    } else if (nextStep === "dibs") {
-      setCameraPose({
-        position: [-7.2, 12.2, 9.6],
-        target: [0.1, 0.3, -0.1],
-        stamp: Date.now(),
-      });
-    }
-  };
-
-  const selectTourStop = (idx: number) => {
-    const safeIdx = (idx + CAMERA_TOUR_STOPS.length) % CAMERA_TOUR_STOPS.length;
-    setTourIndex(safeIdx);
-    setViewMode("3d");
-    const stop = CAMERA_TOUR_STOPS[safeIdx];
+  const handleStartPicking = () => {
+    setShowIntro(false);
     setCameraPose({
-      position: stop.position,
-      target: stop.target,
+      position: CAMERA_PICKING.position,
+      target: CAMERA_PICKING.target,
       stamp: Date.now(),
     });
   };
@@ -226,7 +186,7 @@ export function App() {
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#F4F2ED] text-[#18191C]">
-      {/* 3D / 2D Interactive Canvas */}
+      {/* Unobstructed 3D / 2D Interactive Space */}
       <main className="h-full w-full">
         {viewMode === "3d" ? (
           <OfficeScene3D
@@ -248,39 +208,13 @@ export function App() {
         )}
       </main>
 
-      {/* Ultra-minimal Top Bar */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-col gap-2 px-3 pt-[calc(0.65rem+env(safe-area-inset-top))] sm:px-5 sm:pt-4">
+      {/* Single Compact Top Row */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 px-3 pt-[calc(0.65rem+env(safe-area-inset-top))] sm:px-5 sm:pt-4">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2">
           <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-[#D9D4C9] bg-[#FAF9F6]/92 px-3.5 py-1.5 shadow-xs backdrop-blur-md">
             <span className="h-2.5 w-2.5 rounded-full bg-[#D8A13B]" />
             <span className="text-sm font-extrabold tracking-tight">mutare</span>
           </div>
-
-          <nav
-            className="pointer-events-auto hidden items-center gap-1 rounded-full border border-[#D9D4C9] bg-[#FAF9F6]/92 p-1 shadow-xs backdrop-blur-md md:flex"
-            aria-label="Pași"
-          >
-            {(
-              [
-                ["place", "1. Locul"],
-                ["tour", "2. Tur"],
-                ["dibs", "3. Dibs"],
-              ] as Array<[JourneyStep, string]>
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => goStep(id)}
-                className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
-                  step === id
-                    ? "bg-[#18191C] text-[#F4F2ED]"
-                    : "text-[#57534E] hover:text-[#18191C]"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
 
           <div className="pointer-events-auto flex items-center gap-1.5">
             <button
@@ -313,120 +247,35 @@ export function App() {
             </button>
           </div>
         </div>
-
-        {/* Mobile 3-Step Bar */}
-        <nav
-          className="pointer-events-auto mx-auto flex w-full max-w-sm items-center gap-1 rounded-full border border-[#D9D4C9] bg-[#FAF9F6]/92 p-1 shadow-xs backdrop-blur-md md:hidden"
-          aria-label="Pași mobil"
-        >
-          {(
-            [
-              ["place", "1. Locul"],
-              ["tour", "2. Tur"],
-              ["dibs", "3. Dibs"],
-            ] as Array<[JourneyStep, string]>
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => goStep(id)}
-              className={`flex-1 rounded-full py-1.5 text-xs font-bold transition ${
-                step === id ? "bg-[#18191C] text-[#F4F2ED]" : "text-[#57534E]"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
       </header>
 
-      {/* STEP 1 OVERLAY: ONLY "Ne mutăm pe Barițiu 1" + "Începe turul 3D" */}
-      {step === "place" && !selectedDesk && (
+      {/* Compact Closable Welcome Card with "Alege locul" & X */}
+      {showIntro && !selectedDesk && (
         <section
-          className="pointer-events-auto fixed inset-x-3 bottom-[calc(0.9rem+env(safe-area-inset-bottom))] z-20 rounded-2xl border border-[#D9D4C9] bg-[#FAF9F6]/94 p-5 shadow-lg backdrop-blur-md md:inset-x-auto md:bottom-6 md:left-6 md:w-[360px]"
-          aria-label="Start"
+          className="pointer-events-auto fixed bottom-[calc(0.9rem+env(safe-area-inset-bottom))] left-1/2 z-20 w-[calc(100%-1.5rem)] max-w-[280px] -translate-x-1/2 rounded-2xl border border-[#D9D4C9] bg-[#FAF9F6]/94 p-3.5 shadow-lg backdrop-blur-md sm:bottom-6 sm:left-6 sm:max-w-[300px] sm:translate-x-0 sm:p-4"
+          aria-label="Bun venit"
         >
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#18191C] sm:text-3xl">
-            Ne mutăm pe Barițiu 1
-          </h1>
+          <div className="flex items-start justify-between gap-2">
+            <h1 className="text-lg font-extrabold tracking-tight text-[#18191C] sm:text-xl">
+              Ne mutăm pe Barițiu 1
+            </h1>
+            <button
+              type="button"
+              onClick={() => setShowIntro(false)}
+              className="-mt-0.5 -mr-0.5 rounded-full p-1 text-[#6B675F] hover:bg-[#ECE8DF] hover:text-[#18191C]"
+              aria-label="Închide"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
           <button
             type="button"
-            onClick={() => goStep("tour")}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#18191C] px-4 py-3.5 text-base font-bold text-[#F4F2ED] transition hover:bg-[#2E3035]"
+            onClick={handleStartPicking}
+            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#18191C] px-3.5 py-2 text-xs font-bold text-[#F4F2ED] transition hover:bg-[#2E3035] sm:text-sm"
           >
-            Începe turul 3D
-            <ChevronRight className="h-5 w-5" />
+            Alege locul
+            <ChevronRight className="h-4 w-4" />
           </button>
-        </section>
-      )}
-
-      {/* STEP 2 OVERLAY: Zero-filler Tour Pill Bar */}
-      {step === "tour" && !selectedDesk && (
-        <section
-          className="pointer-events-auto fixed inset-x-3 bottom-[calc(0.9rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D9D4C9] bg-[#FAF9F6]/94 p-3 shadow-lg backdrop-blur-md sm:bottom-6 sm:px-4"
-          aria-label="Tur 3D"
-        >
-          <div className="flex flex-1 items-center gap-1.5 overflow-x-auto no-scrollbar">
-            {CAMERA_TOUR_STOPS.map((stop, idx) => (
-              <button
-                key={stop.id}
-                type="button"
-                onClick={() => selectTourStop(idx)}
-                className={`rounded-full px-3.5 py-2 text-xs font-bold whitespace-nowrap transition sm:text-sm ${
-                  idx === tourIndex
-                    ? "bg-[#D8A13B] text-[#18191C]"
-                    : "bg-[#EFECE5] text-[#4C4942] hover:text-[#18191C]"
-                }`}
-              >
-                {stop.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => selectTourStop(tourIndex - 1)}
-              className="rounded-xl border border-[#D8D3C8] bg-white p-2 text-[#18191C] hover:border-[#18191C]"
-              aria-label="Înapoi"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => selectTourStop(tourIndex + 1)}
-              className="rounded-xl border border-[#D8D3C8] bg-white p-2 text-[#18191C] hover:border-[#18191C]"
-              aria-label="Înainte"
-            >
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => goStep("dibs")}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#18191C] px-4 py-2 text-sm font-bold text-[#F4F2ED] hover:bg-[#2F3136]"
-            >
-              Dibs
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* STEP 3 OVERLAY: Bold Minimal Prompt Bar */}
-      {step === "dibs" && !selectedDesk && (
-        <section
-          className="pointer-events-auto fixed inset-x-3 bottom-[calc(0.9rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-[#D9D4C9] bg-[#FAF9F6]/94 px-4 py-3 shadow-lg backdrop-blur-md sm:bottom-6"
-          aria-label="Nume"
-        >
-          <input
-            type="text"
-            value={userName}
-            onChange={(e) => handleUserNameChange(e.target.value)}
-            placeholder="Numele tău"
-            maxLength={40}
-            className="w-40 shrink-0 rounded-xl border border-[#CFCAC0] bg-white px-3 py-2 text-sm font-bold text-[#18191C] placeholder:text-[#8E897F] focus:border-[#18191C] focus:outline-none sm:w-48"
-          />
-          <span className="text-sm font-bold text-[#4C4942]">Apasă un birou</span>
         </section>
       )}
 
