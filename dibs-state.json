@@ -1,12 +1,6 @@
 {
-  "claims": {
-    "qa-test-001": {
-      "claimId": "qa-test-001",
-      "deskId": 1,
-      "name": "TestColEdit",
-      "createdAt": 1796296943065,
-      "updatedAt": 1796296943165
-    }
-  },
-  "tombstones": {}
+  "claims": {},
+  "tombstones": {
+    "qa-test-001": 1796296943265
+  }
 }
