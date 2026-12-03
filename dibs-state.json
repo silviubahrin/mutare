@@ -1,5 +1,13 @@
 {
-  "claims": {},
+  "claims": {
+    "e3c8051e-574": {
+      "claimId": "e3c8051e-574",
+      "deskId": 18,
+      "name": "Filipasu’",
+      "createdAt": 1796297422239,
+      "updatedAt": 1796297422239
+    }
+  },
   "tombstones": {
     "qa-test-001": 1796296943265,
     "24e04d80-3b6": 1796297058196,
