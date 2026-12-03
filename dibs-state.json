@@ -181,6 +181,13 @@
       "name": "Ioana",
       "createdAt": 1796301634905,
       "updatedAt": 1796301634905
+    },
+    "6e36ffa9-0b4": {
+      "claimId": "6e36ffa9-0b4",
+      "deskId": 17,
+      "name": "Ionel",
+      "createdAt": 1796301640535,
+      "updatedAt": 1796301640535
     }
   },
   "tombstones": {
