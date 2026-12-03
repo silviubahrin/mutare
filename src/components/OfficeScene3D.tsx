@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { Coffee, DoorOpen, Palette, Sun, Trees } from "lucide-react";
+import { Coffee, DoorOpen, Sun, Trees } from "lucide-react";
 import {
   CLUSTERS,
   DESKS,
@@ -21,7 +21,6 @@ interface OfficeScene3DProps {
   selectedDeskId: number | null;
   hoveredDeskId: number | null;
   cameraPose: CameraPose;
-  showLandmarks: boolean;
   onSelectDesk: (deskId: number) => void;
   onHoverDesk: (deskId: number | null) => void;
 }
@@ -42,8 +41,6 @@ function makeCarpetTexture(): THREE.CanvasTexture {
       const idx = (r * 7 + c * 13 + (r % 2) * 3) % tones.length;
       ctx.fillStyle = tones[idx];
       ctx.fillRect(c * cw, r * ch, cw, ch);
-
-      // Subtle architectural woven striations
       ctx.fillStyle = "rgba(255,255,255,0.03)";
       for (let i = 0; i < 4; i++) {
         if ((r + c) % 2 === 0) {
@@ -52,7 +49,6 @@ function makeCarpetTexture(): THREE.CanvasTexture {
           ctx.fillRect(c * cw, r * ch + i * (ch / 4), cw, 1.2);
         }
       }
-
       ctx.strokeStyle = "rgba(0,0,0,0.22)";
       ctx.lineWidth = 1;
       ctx.strokeRect(c * cw + 0.5, r * ch + 0.5, cw - 1, ch - 1);
@@ -62,7 +58,7 @@ function makeCarpetTexture(): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4.5, 5.2);
+  tex.repeat.set(3.8, 4.2);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   return tex;
@@ -77,7 +73,6 @@ function makeArchMuralTexture(): THREE.CanvasTexture {
   ctx.fillStyle = "#EFECE5";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Soft geometric organic blocks matching photo-3 & photo-6
   ctx.fillStyle = "#E5E0D5";
   ctx.beginPath();
   ctx.arc(260, 512, 190, Math.PI, 0);
@@ -88,7 +83,6 @@ function makeArchMuralTexture(): THREE.CanvasTexture {
   ctx.arc(690, 512, 230, Math.PI, 0);
   ctx.fill();
 
-  // Architectural fine parallel charcoal lines inside arches
   ctx.strokeStyle = "rgba(42, 44, 48, 0.35)";
   ctx.lineWidth = 2;
   for (let x = 350; x <= 490; x += 12) {
@@ -108,7 +102,6 @@ function makeArchMuralTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Horizontal base architectural lines (visible bottom of mural in photo-3)
   ctx.strokeStyle = "rgba(42, 44, 48, 0.28)";
   ctx.lineWidth = 3;
   for (let y = 450; y <= 492; y += 14) {
@@ -130,8 +123,8 @@ function makeEntranceArrowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext("2d")!;
   ctx.clearRect(0, 0, 256, 256);
 
-  ctx.strokeStyle = "rgba(244, 242, 237, 0.72)";
-  ctx.lineWidth = 9;
+  ctx.strokeStyle = "rgba(244, 242, 237, 0.78)";
+  ctx.lineWidth = 10;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
@@ -164,37 +157,32 @@ function buildOfficeChair(): THREE.Group {
     metalness: 0.05,
   });
 
-  // Base post
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.36, 10), blackMat);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.36, 10), blackMat);
   stem.position.y = 0.22;
   chair.add(stem);
 
-  // 5-star caster legs
   for (let i = 0; i < 5; i++) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.29), blackMat);
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.028, 0.27), blackMat);
     const angle = (i * Math.PI * 2) / 5;
-    leg.position.set(Math.sin(angle) * 0.14, 0.045, Math.cos(angle) * 0.14);
+    leg.position.set(Math.sin(angle) * 0.13, 0.04, Math.cos(angle) * 0.13);
     leg.rotation.y = angle;
     chair.add(leg);
   }
 
-  // Seat cushion
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 0.44), meshBackMat);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.055, 0.43), meshBackMat);
   seat.position.set(0, 0.43, 0);
   seat.castShadow = true;
   chair.add(seat);
 
-  // Curved backrest facing +Z desk
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.52, 0.045), meshBackMat);
-  back.position.set(0, 0.72, -0.2);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.5, 0.042), meshBackMat);
+  back.position.set(0, 0.71, -0.19);
   back.rotation.x = -0.08;
   back.castShadow = true;
   chair.add(back);
 
-  // Armrests
   for (const side of [-1, 1]) {
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.26), blackMat);
-    arm.position.set(side * 0.24, 0.6, -0.02);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.028, 0.24), blackMat);
+    arm.position.set(side * 0.23, 0.59, -0.02);
     chair.add(arm);
   }
 
@@ -204,10 +192,10 @@ function buildOfficeChair(): THREE.Group {
 function buildStylizedTree(seed: number): THREE.Group {
   const tree = new THREE.Group();
   const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.09, 0.13, 1.35, 8),
+    new THREE.CylinderGeometry(0.08, 0.12, 1.3, 8),
     new THREE.MeshStandardMaterial({ color: 0x6b5643, roughness: 0.9 }),
   );
-  trunk.position.y = 0.67;
+  trunk.position.y = 0.65;
   trunk.castShadow = true;
   tree.add(trunk);
 
@@ -218,10 +206,10 @@ function buildStylizedTree(seed: number): THREE.Group {
   });
 
   const blobs: Array<[number, number, number, number]> = [
-    [0, 1.85, 0, 0.72],
-    [0.38, 1.55, 0.2, 0.48],
-    [-0.36, 1.62, -0.18, 0.5],
-    [0.1, 2.35, -0.05, 0.46],
+    [0, 1.75, 0, 0.68],
+    [0.34, 1.48, 0.18, 0.44],
+    [-0.32, 1.54, -0.16, 0.46],
+    [0.08, 2.22, -0.04, 0.42],
   ];
   for (const [bx, by, bz, r] of blobs) {
     const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), crownMat);
@@ -238,8 +226,6 @@ const LANDMARK_ICONS: Record<LandmarkSpec["kind"], React.ReactNode> = {
   windows: <Sun className="h-3.5 w-3.5 text-[#C28424]" />,
   kitchen: <Coffee className="h-3.5 w-3.5 text-[#7C4E2B]" />,
   entrance: <DoorOpen className="h-3.5 w-3.5 text-[#237A4B]" />,
-  street: <Sun className="h-3.5 w-3.5 text-[#5D6673]" />,
-  mural: <Palette className="h-3.5 w-3.5 text-[#5D5952]" />,
 };
 
 export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
@@ -247,7 +233,6 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
   selectedDeskId,
   hoveredDeskId,
   cameraPose,
-  showLandmarks,
   onSelectDesk,
   onHoverDesk,
 }) => {
@@ -256,7 +241,6 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
   const landmarkRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [webglError, setWebglError] = useState<string | null>(null);
 
-  // Latest props in refs so the Three.js animation loop reads zero stale closures
   const selectedRef = useRef(selectedDeskId);
   const hoveredRef = useRef(hoveredDeskId);
   const onSelectRef = useRef(onSelectDesk);
@@ -294,7 +278,7 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     } catch {
-      setWebglError("WebGL indisponibil pe acest dispozitiv — folosește Planul 2D.");
+      setWebglError("WebGL indisponibil — folosește Planul 2D.");
       return;
     }
 
@@ -310,11 +294,11 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xf4f2ed);
-    scene.fog = new THREE.Fog(0xf4f2ed, 28, 55);
+    scene.fog = new THREE.Fog(0xf4f2ed, 26, 52);
 
     const initAspect = Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight);
     const camera = new THREE.PerspectiveCamera(
-      initAspect < 0.85 ? 54 : 39,
+      initAspect < 0.85 ? 54 : 38,
       initAspect,
       0.1,
       100,
@@ -325,8 +309,8 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
     controls.target.set(...cameraPose.target);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 4.2;
-    controls.maxDistance = 28;
+    controls.minDistance = 4.0;
+    controls.maxDistance = 24;
     controls.minPolarAngle = 0.14;
     controls.maxPolarAngle = Math.PI / 2 - 0.08;
     controls.update();
@@ -336,32 +320,31 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
     };
     controls.addEventListener("start", stopGlide);
 
-    // ─── Architectural Daylight & Warm Office Illumination ──────────────────────
-    const hemiLight = new THREE.HemisphereLight(0xf6f9fc, 0x3b3d42, 0.92);
+    // ─── Lighting ─────────────────────────────────────────────────────────────
+    const hemiLight = new THREE.HemisphereLight(0xf6f9fc, 0x3b3d42, 0.94);
     scene.add(hemiLight);
 
-    // Morning/daytime sun pouring from Parcul Caragiale / Str. Barițiu (East +X)
     const sunLight = new THREE.DirectionalLight(0xfff5e4, 1.55);
-    sunLight.position.set(16, 15, -4);
+    sunLight.position.set(14, 13, -3);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(2048, 2048);
     sunLight.shadow.camera.near = 2;
-    sunLight.shadow.camera.far = 42;
-    sunLight.shadow.camera.left = -14;
-    sunLight.shadow.camera.right = 14;
-    sunLight.shadow.camera.top = 14;
-    sunLight.shadow.camera.bottom = -14;
+    sunLight.shadow.camera.far = 36;
+    sunLight.shadow.camera.left = -11;
+    sunLight.shadow.camera.right = 11;
+    sunLight.shadow.camera.top = 11;
+    sunLight.shadow.camera.bottom = -11;
     sunLight.shadow.bias = -0.0005;
     scene.add(sunLight);
 
     const fillLight = new THREE.DirectionalLight(0xeef2f7, 0.45);
-    fillLight.position.set(-10, 10, 9);
+    fillLight.position.set(-9, 9, 8);
     scene.add(fillLight);
 
-    // ─── Floor Plate (Carpet + Kitchen Tile Zone + Architectural Slab) ─────────
+    // ─── Compact Real-Scale Floorplate (10.2m x 11.4m) ────────────────────────
     const slabMat = new THREE.MeshStandardMaterial({ color: 0xe6e1d6, roughness: 0.9 });
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(14.8, 0.28, 17.2), slabMat);
-    slab.position.set(0, -0.15, -0.1);
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.28, 12.8), slabMat);
+    slab.position.set(0, -0.15, 0);
     slab.receiveShadow = true;
     scene.add(slab);
 
@@ -372,32 +355,20 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
       metalness: 0.02,
     });
     const carpetShape = new THREE.Shape();
-    carpetShape.moveTo(-6.3, -7.8);
-    carpetShape.lineTo(4.4, -7.8);
-    carpetShape.lineTo(6.3, -4.1);
-    carpetShape.lineTo(6.3, 7.6);
-    carpetShape.lineTo(-6.3, 7.6);
+    carpetShape.moveTo(-5.0, 5.6); // -> (-5.0, Z=-5.6)
+    carpetShape.lineTo(3.1, 5.6); // -> (3.1, Z=-5.6)
+    carpetShape.lineTo(5.0, 2.8); // -> (5.0, Z=-2.8)
+    carpetShape.lineTo(5.0, -5.6); // -> (5.0, Z=+5.6)
+    carpetShape.lineTo(-5.0, -5.6); // -> (-5.0, Z=+5.6)
     carpetShape.closePath();
 
-    const carpetGeo = new THREE.ShapeGeometry(carpetShape);
-    carpetGeo.rotateX(-Math.PI / 2);
-    // RotateX(-PI/2) flips Y -> -Z, so let's build cleanly with negative Z coords flipped:
-    const carpetShapeExact = new THREE.Shape();
-    carpetShapeExact.moveTo(-6.3, 7.8); // maps to Z = -7.8
-    carpetShapeExact.lineTo(4.4, 7.8);
-    carpetShapeExact.lineTo(6.3, 4.1);
-    carpetShapeExact.lineTo(6.3, -7.6); // maps to Z = +7.6
-    carpetShapeExact.lineTo(-6.3, -7.6);
-    carpetShapeExact.closePath();
-
-    const floorGeo = new THREE.ShapeGeometry(carpetShapeExact);
+    const floorGeo = new THREE.ShapeGeometry(carpetShape);
     floorGeo.rotateX(-Math.PI / 2);
-    // Normalize UVs for carpet texture tiling
     const posAttr = floorGeo.attributes.position;
     const uvArray = new Float32Array(posAttr.count * 2);
     for (let i = 0; i < posAttr.count; i++) {
-      uvArray[i * 2] = (posAttr.getX(i) + 6.5) / 13.0;
-      uvArray[i * 2 + 1] = (posAttr.getZ(i) + 8.0) / 15.8;
+      uvArray[i * 2] = (posAttr.getX(i) + 5.0) / 10.0;
+      uvArray[i * 2 + 1] = (posAttr.getZ(i) + 5.6) / 11.2;
     }
     floorGeo.setAttribute("uv", new THREE.BufferAttribute(uvArray, 2));
 
@@ -406,39 +377,26 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
     floorMesh.receiveShadow = true;
     scene.add(floorMesh);
 
-    // Kitchen LVT light stone tile zone bottom-right (x: 0.7..6.1, z: 4.8..7.4)
-    const kitchenTileMat = new THREE.MeshStandardMaterial({
-      color: 0xe3ddd0,
-      roughness: 0.55,
-      metalness: 0.05,
-    });
-    const kitchenFloor = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.014, 2.55), kitchenTileMat);
-    kitchenFloor.position.set(3.45, 0.01, 6.18);
-    kitchenFloor.receiveShadow = true;
-    scene.add(kitchenFloor);
-
-    // ─── Exterior World: Parcul I.L. Caragiale, Canalul Morii, Bike Lane ─────
+    // ─── Exterior Parcul I.L. Caragiale, Canalul Morii, Bike Lane ────────────
     const parkGround = new THREE.Mesh(
-      new THREE.PlaneGeometry(10, 24),
+      new THREE.PlaneGeometry(8.5, 18),
       new THREE.MeshStandardMaterial({ color: 0xdce6d4, roughness: 0.96 }),
     );
     parkGround.rotation.x = -Math.PI / 2;
-    parkGround.position.set(11.4, -0.08, -0.2);
+    parkGround.position.set(9.4, -0.08, -0.1);
     parkGround.receiveShadow = true;
     scene.add(parkGround);
 
-    // Green bike lane strip visible right outside photo-8 & photo-9!
     const bikeLane = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.95, 22),
+      new THREE.PlaneGeometry(0.8, 17),
       new THREE.MeshStandardMaterial({ color: 0x4f8a73, roughness: 0.85 }),
     );
     bikeLane.rotation.x = -Math.PI / 2;
-    bikeLane.position.set(7.45, -0.05, -0.2);
+    bikeLane.position.set(6.0, -0.05, -0.1);
     scene.add(bikeLane);
 
-    // Canalul Morii water ribbon beside the park edge
     const canal = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.35, 22),
+      new THREE.PlaneGeometry(1.15, 17),
       new THREE.MeshStandardMaterial({
         color: 0x769aa8,
         roughness: 0.22,
@@ -446,31 +404,27 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
       }),
     );
     canal.rotation.x = -Math.PI / 2;
-    canal.position.set(8.85, -0.06, -0.5);
+    canal.position.set(7.25, -0.06, -0.2);
     scene.add(canal);
 
     const treePositions: Array<[number, number]> = [
-      [10.8, -7.2],
-      [12.2, -5.0],
-      [10.6, -3.2],
-      [12.0, -0.8],
-      [10.9, 1.9],
-      [12.3, 4.4],
-      [10.4, 6.5],
+      [8.6, -5.8],
+      [9.9, -3.8],
+      [8.5, -1.6],
+      [9.7, 0.8],
+      [8.7, 3.0],
+      [9.8, 5.2],
     ];
     treePositions.forEach(([tx, tz], i) => {
       const tree = buildStylizedTree(i);
       tree.position.set(tx, -0.06, tz);
-      const s = 0.85 + (i % 3) * 0.18;
+      const s = 0.85 + (i % 3) * 0.16;
       tree.scale.set(s, s, s);
       scene.add(tree);
     });
 
-    // ─── Cutaway Gallery Walls, Windows & West Arch Mural ─────────────────────
-    const wallMat = new THREE.MeshStandardMaterial({
-      color: 0xf4f2ed,
-      roughness: 0.88,
-    });
+    // ─── Architectural Walls & Transparent Perimeter Window Frames ──────────────
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xf4f2ed, roughness: 0.88 });
     const frameMat = new THREE.MeshStandardMaterial({
       color: 0x2c3138,
       roughness: 0.45,
@@ -479,7 +433,7 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
     const glassMat = new THREE.MeshPhysicalMaterial({
       color: 0xe6f4fa,
       transparent: true,
-      opacity: 0.2,
+      opacity: 0.18,
       roughness: 0.08,
       metalness: 0.02,
       depthWrite: false,
@@ -494,7 +448,7 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
       y: number,
       z: number,
     ) => {
-      const t = 0.075;
+      const t = 0.07;
       const g = new THREE.Group();
       g.position.set(x, y, z);
       const topBar = new THREE.Mesh(new THREE.BoxGeometry(widthX, t, spanZ), frameMat);
@@ -513,19 +467,19 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
       parent.add(g);
     };
 
-    // North-West back wall with Duo Pod window cutout
-    const wallNorth = new THREE.Mesh(new THREE.BoxGeometry(10.8, 3.05, 0.2), wallMat);
-    wallNorth.position.set(-0.95, 1.52, -7.85);
+    // North back wall
+    const wallNorth = new THREE.Mesh(new THREE.BoxGeometry(8.2, 2.85, 0.18), wallMat);
+    wallNorth.position.set(-0.95, 1.42, -5.65);
     wallNorth.castShadow = true;
     wallNorth.receiveShadow = true;
     scene.add(wallNorth);
 
-    // West inner wall with geometric arch mural texture (visible behind Duo Pod + Insula D)
+    // West inner wall with arch mural (Duo Pod + Insula D)
     const muralTex = makeArchMuralTexture();
     const westWall = new THREE.Mesh(
-      new THREE.BoxGeometry(0.2, 3.05, 11.4),
+      new THREE.BoxGeometry(0.18, 2.85, 8.8),
       [
-        new THREE.MeshStandardMaterial({ map: muralTex, roughness: 0.88 }), // +X interior face
+        new THREE.MeshStandardMaterial({ map: muralTex, roughness: 0.88 }),
         wallMat,
         wallMat,
         wallMat,
@@ -533,157 +487,110 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
         wallMat,
       ],
     );
-    westWall.position.set(-6.35, 1.52, 0.2);
+    westWall.position.set(-5.05, 1.42, 0.25);
     westWall.receiveShadow = true;
     scene.add(westWall);
 
-    // Duo pod narrow window frame on NW corner (open perimeter frame)
-    addWindowBay(scene, 0.24, 2.24, 1.45, -6.35, 1.38, -6.2);
+    // NW Duo Pod tall window
+    addWindowBay(scene, 0.2, 2.15, 1.25, -5.05, 1.35, -4.65);
 
-    // Low cutaway parapet wall on South (so Entrance & Kitchen are clearly open to view)
-    const southLowWall = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.42, 0.18), wallMat);
-    southLowWall.position.set(1.5, 0.21, 7.65);
-    scene.add(southLowWall);
-
-    // East Window Wall segments & 4 tall dark-framed see-through windows
-    const eastWindowCentersZ = [-2.5, -0.3, 1.9, 4.1];
-    const pierZPositions = [-4.05, -1.4, 0.8, 3.0, 5.2, 7.0];
+    // East Window Wall segments (4 transparent bays facing Barițiu)
+    const eastWindowCentersZ = [-1.5, 0.65, 2.8, 4.7];
+    const pierZPositions = [-2.75, -0.45, 1.7, 3.85, 5.5];
     for (let i = 0; i < pierZPositions.length; i++) {
       const zA = pierZPositions[i];
-      const nextZ = i < pierZPositions.length - 1 ? pierZPositions[i + 1] : null;
-      const pier = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.85, 0.72), wallMat);
-      pier.position.set(6.35, 1.42, zA);
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.75, 0.58), wallMat);
+      pier.position.set(5.05, 1.37, zA);
       pier.castShadow = true;
       pier.receiveShadow = true;
       scene.add(pier);
 
-      if (nextZ !== null && i < eastWindowCentersZ.length) {
+      if (i < eastWindowCentersZ.length) {
         const wZ = eastWindowCentersZ[i];
-        const sill = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 1.65), wallMat);
-        sill.position.set(6.35, 0.17, wZ);
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 1.55), wallMat);
+        sill.position.set(5.05, 0.15, wZ);
         scene.add(sill);
-
-        addWindowBay(scene, 0.14, 2.28, 1.5, 6.35, 1.48, wZ);
+        addWindowBay(scene, 0.12, 2.2, 1.42, 5.05, 1.42, wZ);
       }
     }
 
-    // Angled NE Park corner window (see-through perimeter frame facing Parcul Caragiale)
+    // Angled NE Park corner window
     const cornerWinGroup = new THREE.Group();
-    cornerWinGroup.position.set(5.38, 1.45, -5.95);
-    cornerWinGroup.rotation.y = Math.atan2(1.9, 3.7);
-    const cornerSill = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 3.9), wallMat);
-    cornerSill.position.y = -1.28;
+    cornerWinGroup.position.set(4.05, 1.4, -4.2);
+    cornerWinGroup.rotation.y = Math.atan2(1.9, 2.85);
+    const cornerSill = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 3.3), wallMat);
+    cornerSill.position.y = -1.25;
     cornerWinGroup.add(cornerSill);
-    addWindowBay(cornerWinGroup, 0.14, 2.28, 2.8, 0, 0.02, 0);
+    addWindowBay(cornerWinGroup, 0.12, 2.2, 2.55, 0, 0.02, 0);
     scene.add(cornerWinGroup);
 
-    // ─── 2 Structural Round White Columns (photo-7 & photo-8) ──────────────────
-    const colGeo = new THREE.CylinderGeometry(0.46, 0.46, 2.95, 28);
+    // South wall cutaway + Kitchen hallway door next to Entrance
+    const southLowWall = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.38, 0.18), wallMat);
+    southLowWall.position.set(1.4, 0.19, 5.65);
+    scene.add(southLowWall);
+
+    // Door frame + ajar warm wood door signaling Kitchen right outside at Entrance
+    const kitchenDoorGroup = new THREE.Group();
+    kitchenDoorGroup.position.set(1.0, 0, 5.65);
+    const kFrameLeft = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.1, 0.22), frameMat);
+    kFrameLeft.position.set(-0.55, 1.05, 0);
+    kitchenDoorGroup.add(kFrameLeft);
+    const kFrameRight = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.1, 0.22), frameMat);
+    kFrameRight.position.set(0.55, 1.05, 0);
+    kitchenDoorGroup.add(kFrameRight);
+    const kHeader = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.1, 0.22), frameMat);
+    kHeader.position.set(0, 2.12, 0);
+    kitchenDoorGroup.add(kHeader);
+    // Warm wood door slightly ajar outward
+    const doorLeaf = new THREE.Mesh(
+      new THREE.BoxGeometry(0.96, 2.04, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0xd4c8b4, roughness: 0.65 }),
+    );
+    doorLeaf.position.set(-0.08, 1.02, 0.28);
+    doorLeaf.rotation.y = 0.55;
+    kitchenDoorGroup.add(doorLeaf);
+    scene.add(kitchenDoorGroup);
+
+    // ─── 2 Structural Round White Columns ─────────────────────────────────────
+    const colGeo = new THREE.CylinderGeometry(0.4, 0.4, 2.8, 28);
     const colPositions: Array<[number, number]> = [
-      [4.35, -2.8], // North window column between A & B
-      [-1.55, -2.4], // Interior column near Duo Pod E & Insula D
+      [3.65, -1.85], // North column between Insula A & B
+      [-1.25, -1.25], // Interior column near Duo Pod E & Insula D
     ];
     for (const [cx, cz] of colPositions) {
       const col = new THREE.Mesh(colGeo, wallMat);
-      col.position.set(cx, 1.47, cz);
+      col.position.set(cx, 1.4, cz);
       col.castShadow = true;
       col.receiveShadow = true;
       scene.add(col);
     }
 
-    // ─── Entrance Zone (Bottom-Left) & Exit Sign ──────────────────────────────
+    // ─── Main Entrance (Bottom-Left) & Exit Sign ──────────────────────────────
     const arrowTex = makeEntranceArrowTexture();
     const arrowPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.75, 1.75),
+      new THREE.PlaneGeometry(1.45, 1.45),
       new THREE.MeshBasicMaterial({ map: arrowTex, transparent: true }),
     );
     arrowPlane.rotation.x = -Math.PI / 2;
-    arrowPlane.position.set(-4.3, 0.015, 6.2);
+    arrowPlane.position.set(-3.1, 0.015, 4.65);
     scene.add(arrowPlane);
 
-    const doorThreshold = new THREE.Mesh(
-      new THREE.BoxGeometry(2.2, 0.03, 0.25),
-      frameMat,
-    );
-    doorThreshold.position.set(-4.3, 0.015, 7.6);
+    const doorThreshold = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.03, 0.22), frameMat);
+    doorThreshold.position.set(-3.1, 0.015, 5.65);
     scene.add(doorThreshold);
 
-    // Iconic green illuminated EXIT sign above entrance (matches photo-2 & photo-7)
     const exitSign = new THREE.Mesh(
-      new THREE.BoxGeometry(0.75, 0.24, 0.06),
+      new THREE.BoxGeometry(0.65, 0.22, 0.05),
       new THREE.MeshStandardMaterial({
         color: 0x2d8a56,
         emissive: 0x1a5934,
         emissiveIntensity: 0.65,
       }),
     );
-    exitSign.position.set(-4.3, 2.4, 7.55);
+    exitSign.position.set(-3.1, 2.25, 5.58);
     scene.add(exitSign);
 
-    // ─── Kitchen & Coffee Zone (Bottom-Right up to Insula C) ──────────────────
-    const kitchenGroup = new THREE.Group();
-    const counterBaseMat = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.65 });
-    const stoneTopMat = new THREE.MeshStandardMaterial({ color: 0x34363b, roughness: 0.42 });
-    const oakMat = new THREE.MeshStandardMaterial({ color: 0xc29763, roughness: 0.72 });
-
-    // Back counter against East/South right edge
-    const counter = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.9, 0.74), counterBaseMat);
-    counter.position.set(4.15, 0.45, 7.05);
-    counter.castShadow = true;
-    counter.receiveShadow = true;
-    kitchenGroup.add(counter);
-
-    const counterTop = new THREE.Mesh(new THREE.BoxGeometry(3.44, 0.05, 0.78), stoneTopMat);
-    counterTop.position.set(4.15, 0.92, 7.05);
-    kitchenGroup.add(counterTop);
-
-    // Espresso machine + warm ceramic cups
-    const espressoBody = new THREE.Mesh(
-      new THREE.BoxGeometry(0.46, 0.36, 0.42),
-      new THREE.MeshStandardMaterial({ color: 0x1d1f24, roughness: 0.35, metalness: 0.55 }),
-    );
-    espressoBody.position.set(3.2, 1.13, 7.05);
-    espressoBody.castShadow = true;
-    kitchenGroup.add(espressoBody);
-
-    const chromeAccent = new THREE.Mesh(
-      new THREE.BoxGeometry(0.32, 0.06, 0.14),
-      new THREE.MeshStandardMaterial({ color: 0xd0d3d8, roughness: 0.2, metalness: 0.85 }),
-    );
-    chromeAccent.position.set(3.2, 1.1, 6.84);
-    kitchenGroup.add(chromeAccent);
-
-    // Coffee Island Bar + 2 Stools closer to Insula C
-    const barIsland = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.92, 0.76), oakMat);
-    barIsland.position.set(3.2, 0.46, 5.45);
-    barIsland.castShadow = true;
-    barIsland.receiveShadow = true;
-    kitchenGroup.add(barIsland);
-
-    const barTop = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.05, 0.82), counterBaseMat);
-    barTop.position.set(3.2, 0.94, 5.45);
-    kitchenGroup.add(barTop);
-
-    for (const sx of [2.65, 3.75]) {
-      const stoolSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.05, 16), oakMat);
-      stoolSeat.position.set(sx, 0.68, 4.92);
-      kitchenGroup.add(stoolSeat);
-      const stoolStem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.66, 10), frameMat);
-      stoolStem.position.set(sx, 0.33, 4.92);
-      kitchenGroup.add(stoolStem);
-    }
-
-    // Tall matte fridge at far right kitchen corner
-    const fridge = new THREE.Mesh(
-      new THREE.BoxGeometry(0.75, 2.0, 0.75),
-      new THREE.MeshStandardMaterial({ color: 0xd8d5ce, roughness: 0.4, metalness: 0.2 }),
-    );
-    fridge.position.set(5.78, 1.0, 6.18);
-    fridge.castShadow = true;
-    kitchenGroup.add(fridge);
-    scene.add(kitchenGroup);
-
-    // ─── Build 5 Desk Islands, T-Bar Lights, Cabinets & Chairs ────────────────
+    // ─── 5 Desk Clusters (Real 140x80cm Desks, Lamps, Cabinets, Chairs) ────────
     const whiteDeskMat = new THREE.MeshStandardMaterial({ color: 0xf6f4ee, roughness: 0.62 });
     const cabinetMat = new THREE.MeshStandardMaterial({ color: 0xd9d5cd, roughness: 0.72 });
     const legSilverMat = new THREE.MeshStandardMaterial({
@@ -703,83 +610,79 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
       const divMat = cluster.dividerTone === "mustard" ? mustardMat : stoneDividerMat;
 
       if (cluster.orientation === "ew" && cluster.bays === 2) {
-        // Acoustic center dividers (split in 2 segments with silver post between bays)
-        for (const bx of [-0.78, 0.78]) {
-          const panel = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.42, 0.045), divMat);
-          panel.position.set(bx, 0.96, 0);
+        for (const bx of [-0.7, 0.7]) {
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.4, 0.042), divMat);
+          panel.position.set(bx, 0.94, 0);
           panel.castShadow = true;
           cGroup.add(panel);
         }
 
-        // Putty lockable end cabinets on both ends (matches photos!)
-        const cabLeft = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.72, 1.62), cabinetMat);
-        cabLeft.position.set(-1.76, 0.36, 0);
+        const cabLeft = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.72, 1.56), cabinetMat);
+        cabLeft.position.set(-1.58, 0.36, 0);
         cabLeft.castShadow = true;
         cabLeft.receiveShadow = true;
         cGroup.add(cabLeft);
 
-        const cabRightWidth = cluster.doubleCabinetEnd ? 0.68 : 0.42;
-        const cabRight = new THREE.Mesh(new THREE.BoxGeometry(cabRightWidth, 0.72, 1.62), cabinetMat);
-        cabRight.position.set(1.55 + cabRightWidth / 2, 0.36, 0);
+        const cabRightWidth = cluster.doubleCabinetEnd ? 0.62 : 0.38;
+        const cabRight = new THREE.Mesh(new THREE.BoxGeometry(cabRightWidth, 0.72, 1.56), cabinetMat);
+        cabRight.position.set(1.4 + cabRightWidth / 2, 0.36, 0);
         cabRight.castShadow = true;
         cabRight.receiveShadow = true;
         cGroup.add(cabRight);
 
-        // Tall silver architectural T-bar LED floor lamp post (signature feature in photos!)
-        for (const lx of [-1.45, 1.45]) {
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.055, 1.92, 0.055), legSilverMat);
-          post.position.set(lx, 0.96, 0);
+        for (const lx of [-1.32, 1.32]) {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.88, 0.05), legSilverMat);
+          post.position.set(lx, 0.94, 0);
           post.castShadow = true;
           cGroup.add(post);
 
-          const head = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.035, 1.1), legSilverMat);
-          head.position.set(lx, 1.92, 0);
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.032, 1.02), legSilverMat);
+          head.position.set(lx, 1.88, 0);
           head.castShadow = true;
           cGroup.add(head);
 
-          const glowStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.98), ledGlowMat);
+          const glowStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.9), ledGlowMat);
           glowStrip.rotation.x = Math.PI / 2;
-          glowStrip.position.set(lx, 1.898, 0);
+          glowStrip.position.set(lx, 1.86, 0);
           cGroup.add(glowStrip);
         }
       } else {
-        // Duo Pod (1x2, orientation ns): vertical central divider & L-bar lamp (photo-3.jpeg!)
-        const panel = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.42, 1.44), divMat);
-        panel.position.set(0, 0.96, 0);
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.4, 1.3), divMat);
+        panel.position.set(0, 0.94, 0);
         panel.castShadow = true;
         cGroup.add(panel);
 
-        const cabBack = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.72, 0.44), cabinetMat);
-        cabBack.position.set(0, 0.36, -0.98);
+        const cabBack = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.72, 0.4), cabinetMat);
+        cabBack.position.set(0, 0.36, -0.9);
         cabBack.castShadow = true;
         cabBack.receiveShadow = true;
         cGroup.add(cabBack);
 
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.055, 1.92, 0.055), legSilverMat);
-        post.position.set(0, 0.96, -0.72);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.88, 0.05), legSilverMat);
+        post.position.set(0, 0.94, -0.66);
         cGroup.add(post);
 
-        const head = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.035, 0.28), legSilverMat);
-        head.position.set(0, 1.92, -0.2);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.032, 0.26), legSilverMat);
+        head.position.set(0, 1.88, -0.18);
         cGroup.add(head);
 
-        const glowStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.18), ledGlowMat);
+        const glowStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.16), ledGlowMat);
         glowStrip.rotation.x = Math.PI / 2;
-        glowStrip.position.set(0, 1.898, -0.2);
+        glowStrip.position.set(0, 1.86, -0.18);
         cGroup.add(glowStrip);
       }
 
       scene.add(cGroup);
     }
 
-    // ─── Individual Clickable Desks (1..18), Hover Guides & Chairs ────────────
+    // ─── 18 Clickable Desks (140x80cm) + Chairs ──────────────────────────────
     const deskMeshes: THREE.Mesh[] = [];
     const deskMaterials = new Map<number, THREE.MeshStandardMaterial>();
     const outlineMeshes = new Map<number, THREE.LineSegments>();
 
     DESKS.forEach((desk) => {
       const isDuo = desk.clusterId === "E";
-      const [w, d] = isDuo ? [0.8, 1.52] : [1.52, 0.8];
+      const [w, d] = isDuo ? [0.78, 1.38] : [1.38, 0.78];
 
       const mat = whiteDeskMat.clone();
       deskMaterials.set(desk.id, mat);
@@ -794,7 +697,6 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
       scene.add(deskTop);
       deskMeshes.push(deskTop);
 
-      // Clean white/mustard desk leg supports underneath
       const legMesh = new THREE.Mesh(
         new THREE.BoxGeometry(w * 0.85, 0.72, d * 0.72),
         new THREE.MeshStandardMaterial({ color: 0xe6e3dc, roughness: 0.75 }),
@@ -806,10 +708,9 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
       scene.add(legMesh);
       deskMeshes.push(legMesh);
 
-      // Subtle architectural prop (minimalist laptop/monitor silhouette on half the desks)
       if (desk.id % 2 === 1) {
         const laptop = new THREE.Mesh(
-          new THREE.BoxGeometry(0.34, 0.018, 0.24),
+          new THREE.BoxGeometry(0.32, 0.018, 0.22),
           new THREE.MeshStandardMaterial({ color: 0xb9bdc2, roughness: 0.3, metalness: 0.6 }),
         );
         laptop.position.set(desk.position[0], 0.77, desk.position[2]);
@@ -817,11 +718,10 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
         scene.add(laptop);
       }
 
-      // Wireframe selection/hover guide (ObjectHoverGuides style)
-      const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.08, 0.84, d + 0.08));
+      const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.07, 0.84, d + 0.07));
       const outline = new THREE.LineSegments(
         edges,
-        new THREE.LineBasicMaterial({ color: 0x18191c, transparent: true, opacity: 0.9 }),
+        new THREE.LineBasicMaterial({ color: 0x18191c, transparent: true, opacity: 0.92 }),
       );
       outline.position.set(desk.position[0], 0.42, desk.position[2]);
       outline.rotation.y = parentCluster.rotationY;
@@ -829,14 +729,13 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
       scene.add(outline);
       outlineMeshes.set(desk.id, outline);
 
-      // Ergonomic black mesh chair
       const chair = buildOfficeChair();
       chair.position.set(...desk.chairPosition);
       chair.rotation.y = desk.chairRotationY;
       scene.add(chair);
     });
 
-    // ─── Raycasting: Tap vs Drag (Mobile & Desktop friendly) ───────────────────
+    // ─── Tap vs Orbit Gesture Raycaster ───────────────────────────────────────
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
     let downX = 0;
@@ -884,30 +783,27 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
     renderer.domElement.addEventListener("pointermove", handlePointerMove);
     renderer.domElement.addEventListener("pointerup", handlePointerUp);
 
-    // ResizeObserver for crisp viewport sizing on mobile rotation & split screens
     const ro = new ResizeObserver(() => {
       if (!container) return;
       const w = Math.max(1, container.clientWidth);
       const h = Math.max(1, container.clientHeight);
       const aspect = w / h;
-      camera.fov = aspect < 0.85 ? 54 : 39;
+      camera.fov = aspect < 0.85 ? 54 : 38;
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     });
     ro.observe(container);
 
-    // Reusable vector for 3D -> 2D pin projections
     const proj = new THREE.Vector3();
     let rafId = 0;
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
 
-      // Smooth damped camera glide when a tour chapter or desk is selected
       if (desiredCameraRef.current.gliding) {
-        camera.position.lerp(desiredCameraRef.current.pos, 0.08);
-        controls.target.lerp(desiredCameraRef.current.target, 0.08);
+        camera.position.lerp(desiredCameraRef.current.pos, 0.085);
+        controls.target.lerp(desiredCameraRef.current.target, 0.085);
         if (
           camera.position.distanceTo(desiredCameraRef.current.pos) < 0.03 &&
           controls.target.distanceTo(desiredCameraRef.current.target) < 0.03
@@ -918,7 +814,6 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
 
       controls.update();
 
-      // Update desk materials & hover/selection wireframe guide
       const curSelected = selectedRef.current;
       const curHovered = hoveredRef.current;
       const curClaims = claimsRef.current;
@@ -933,11 +828,7 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
         outline.visible = isSel || isHov;
 
         const lineMat = outline.material as THREE.LineBasicMaterial;
-        if (isSel) {
-          lineMat.color.setHex(0xd8a13b);
-        } else if (isHov) {
-          lineMat.color.setHex(0x18191c);
-        }
+        lineMat.color.setHex(isSel ? 0xd8a13b : 0x18191c);
 
         if (isSel) {
           mat.color.setHex(0xfff1cf);
@@ -952,7 +843,6 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
 
       renderer.render(scene, camera);
 
-      // Project 3D desk & landmark pins cleanly into overlay coordinates
       const cw = container.clientWidth;
       const ch = container.clientHeight;
 
@@ -1021,26 +911,24 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
     <div className="relative h-full w-full overflow-hidden bg-[#F4F2ED]">
       <div ref={mountRef} className="h-full w-full" />
 
-      {/* Architectural landmark pins */}
-      {showLandmarks && (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          {LANDMARKS.map((lm) => (
-            <div
-              key={lm.id}
-              ref={(node) => {
-                landmarkRefs.current[lm.id] = node;
-              }}
-              className="absolute top-0 left-0 flex items-center gap-1.5 rounded-full border border-[#D8D3C8] bg-[#FAF9F6]/88 px-2.5 py-1 text-[11px] font-medium text-[#18191C] shadow-xs backdrop-blur-xs transition-opacity"
-              style={{ opacity: 0 }}
-            >
-              {LANDMARK_ICONS[lm.kind]}
-              <span className="whitespace-nowrap">{lm.label}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      {/* 4 essential architectural landmarks */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {LANDMARKS.map((lm) => (
+          <div
+            key={lm.id}
+            ref={(node) => {
+              landmarkRefs.current[lm.id] = node;
+            }}
+            className="absolute top-0 left-0 flex items-center gap-1.5 rounded-full border border-[#D8D3C8] bg-[#FAF9F6]/90 px-2.5 py-1 text-[11px] font-semibold text-[#18191C] shadow-xs backdrop-blur-xs"
+            style={{ opacity: 0 }}
+          >
+            {LANDMARK_ICONS[lm.kind]}
+            <span className="whitespace-nowrap">{lm.label}</span>
+          </div>
+        ))}
+      </div>
 
-      {/* Minimal 3D desk dibs badges */}
+      {/* 18 Desk pins */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {deskPins.map((desk) => {
           const claims = claimsByDesk.get(desk.id) ?? [];
@@ -1050,13 +938,12 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
           const numStr = String(desk.id).padStart(2, "0");
 
           let badgeClasses =
-            "border-[#CFCAC0] bg-[#FAF9F6]/90 text-[#3B3934] hover:border-[#18191C]";
+            "border-[#CFCAC0] bg-[#FAF9F6]/92 text-[#232428] hover:border-[#18191C]";
           if (isClaimed) {
-            badgeClasses = "border-[#D8A13B] bg-[#FFF8E6]/95 text-[#18191C]";
+            badgeClasses = "border-[#D8A13B] bg-[#FFF8E6]/96 text-[#18191C]";
           } else if (isContested) {
-            badgeClasses = "border-[#C44B37] bg-[#FCECE8]/96 text-[#9B2C1B]";
+            badgeClasses = "border-[#C44B37] bg-[#FCECE8]/98 text-[#9B2C1B]";
           }
-
           if (isSel) {
             badgeClasses += " ring-2 ring-[#18191C] scale-105 z-20";
           }
@@ -1080,11 +967,10 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
               onMouseLeave={() => onHoverDesk(null)}
               className={`absolute top-0 left-0 flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] shadow-xs backdrop-blur-xs transition-[border-color,transform] cursor-pointer ${badgeClasses}`}
               style={{ opacity: 0 }}
-              title={`${desk.code} — ${desk.clusterName}`}
             >
-              <span className="font-mono-num font-semibold">{numStr}</span>
+              <span className="font-mono-num font-bold">{numStr}</span>
               {shortClaimant && (
-                <span className="max-w-[74px] truncate font-medium">{shortClaimant}</span>
+                <span className="max-w-[74px] truncate font-semibold">{shortClaimant}</span>
               )}
               {isContested && (
                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#C44B37]" />
