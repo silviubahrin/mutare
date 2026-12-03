@@ -34,6 +34,13 @@
       "name": "Flaviu",
       "createdAt": 1796297572824,
       "updatedAt": 1796297572824
+    },
+    "b4c014fe-154": {
+      "claimId": "b4c014fe-154",
+      "deskId": 10,
+      "name": "Dan",
+      "createdAt": 1796297595929,
+      "updatedAt": 1796297595929
     }
   },
   "tombstones": {
