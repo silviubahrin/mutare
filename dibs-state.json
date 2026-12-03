@@ -1,14 +1,7 @@
 {
-  "claims": {
-    "24e04d80-3b6": {
-      "claimId": "24e04d80-3b6",
-      "deskId": 9,
-      "name": "Mihai B.",
-      "createdAt": 1796297019415,
-      "updatedAt": 1796297032138
-    }
-  },
+  "claims": {},
   "tombstones": {
-    "qa-test-001": 1796296943265
+    "qa-test-001": 1796296943265,
+    "24e04d80-3b6": 1796297058196
   }
 }
