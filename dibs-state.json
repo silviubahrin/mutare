@@ -125,6 +125,13 @@
       "name": "Alexandru cel Mare",
       "createdAt": 1796298129048,
       "updatedAt": 1796298129048
+    },
+    "d5829767-533": {
+      "claimId": "d5829767-533",
+      "deskId": 17,
+      "name": "Piratu",
+      "createdAt": 1796298147223,
+      "updatedAt": 1796298147223
     }
   },
   "tombstones": {
