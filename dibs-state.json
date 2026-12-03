@@ -146,6 +146,13 @@
       "name": "Andrej",
       "createdAt": 1796301589299,
       "updatedAt": 1796301589299
+    },
+    "ef9e3dfb-4f4": {
+      "claimId": "ef9e3dfb-4f4",
+      "deskId": 17,
+      "name": "Andrei",
+      "createdAt": 1796301597209,
+      "updatedAt": 1796301597209
     }
   },
   "tombstones": {
