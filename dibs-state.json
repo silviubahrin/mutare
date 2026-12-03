@@ -83,6 +83,13 @@
       "name": "furnea",
       "createdAt": 1796297731423,
       "updatedAt": 1796297731423
+    },
+    "9b24d1c6-0f1": {
+      "claimId": "9b24d1c6-0f1",
+      "deskId": 11,
+      "name": "Rares",
+      "createdAt": 1796297779237,
+      "updatedAt": 1796297779237
     }
   },
   "tombstones": {
