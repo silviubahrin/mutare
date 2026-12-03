@@ -139,6 +139,13 @@
       "name": "Paul",
       "createdAt": 1796297834540,
       "updatedAt": 1796297834540
+    },
+    "7b939c00-294": {
+      "claimId": "7b939c00-294",
+      "deskId": 7,
+      "name": "Paul (maybe)",
+      "createdAt": 1796297927389,
+      "updatedAt": 1796297927389
     }
   },
   "tombstones": {
