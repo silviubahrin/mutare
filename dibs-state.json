@@ -153,6 +153,13 @@
       "name": "Andrei",
       "createdAt": 1796301597209,
       "updatedAt": 1796301597209
+    },
+    "db46ee88-db5": {
+      "claimId": "db46ee88-db5",
+      "deskId": 17,
+      "name": "Cipri",
+      "createdAt": 1796301604418,
+      "updatedAt": 1796301604418
     }
   },
   "tombstones": {
