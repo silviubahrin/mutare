@@ -1,1 +1,12 @@
-{"claims":{},"tombstones":{}}
+{
+  "claims": {
+    "qa-test-001": {
+      "claimId": "qa-test-001",
+      "deskId": 1,
+      "name": "TestCol",
+      "createdAt": 1796296943065,
+      "updatedAt": 1796296943065
+    }
+  },
+  "tombstones": {}
+}
