@@ -167,6 +167,13 @@
       "name": "Dan",
       "createdAt": 1796301612545,
       "updatedAt": 1796301612545
+    },
+    "948d884a-ca1": {
+      "claimId": "948d884a-ca1",
+      "deskId": 17,
+      "name": "Cipri Dan",
+      "createdAt": 1796301622577,
+      "updatedAt": 1796301622577
     }
   },
   "tombstones": {
