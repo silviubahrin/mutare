@@ -188,6 +188,13 @@
       "name": "Raul",
       "createdAt": 1796302253309,
       "updatedAt": 1796302253309
+    },
+    "21b22efd-3fd": {
+      "claimId": "21b22efd-3fd",
+      "deskId": 16,
+      "name": "Alex",
+      "createdAt": 1796302911592,
+      "updatedAt": 1796302911592
     }
   },
   "tombstones": {
