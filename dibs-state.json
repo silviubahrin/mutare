@@ -62,6 +62,13 @@
       "name": "Chela",
       "createdAt": 1796297630414,
       "updatedAt": 1796297630414
+    },
+    "8d7b0132-de7": {
+      "claimId": "8d7b0132-de7",
+      "deskId": 1,
+      "name": "Ela",
+      "createdAt": 1796297668004,
+      "updatedAt": 1796297668004
     }
   },
   "tombstones": {
