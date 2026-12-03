@@ -328,7 +328,7 @@ export const DeskSheet: React.FC<DeskSheetProps> = ({
               onChange={(e) => setNameInput(e.target.value)}
               required
               maxLength={40}
-              placeholder="Numele tău (ex: Silviu)"
+              placeholder="Numele tău"
               className="w-full rounded-xl border border-[#D4CFC4] bg-white px-3 py-2 text-sm text-[#18191C] placeholder:text-[#8E897F] focus:border-[#18191C] focus:outline-none"
             />
             <input
