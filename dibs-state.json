@@ -13,6 +13,13 @@
       "name": "Alex",
       "createdAt": 1796297458676,
       "updatedAt": 1796297458676
+    },
+    "caa46843-c7a": {
+      "claimId": "caa46843-c7a",
+      "deskId": 6,
+      "name": "Ionel Adrian Pop",
+      "createdAt": 1796297462999,
+      "updatedAt": 1796297462999
     }
   },
   "tombstones": {
