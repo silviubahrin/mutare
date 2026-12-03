@@ -76,6 +76,13 @@
       "name": "silviu 2nd",
       "createdAt": 1796297720481,
       "updatedAt": 1796297720481
+    },
+    "b394b6e4-e87": {
+      "claimId": "b394b6e4-e87",
+      "deskId": 2,
+      "name": "furnea",
+      "createdAt": 1796297731423,
+      "updatedAt": 1796297731423
     }
   },
   "tombstones": {
