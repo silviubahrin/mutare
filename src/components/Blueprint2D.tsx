@@ -57,12 +57,7 @@ export const Blueprint2D: React.FC<Blueprint2DProps> = ({
       stroke = "#18191C";
     }
 
-    const firstLabel =
-      claims.length === 0
-        ? "Liber"
-        : claims.length === 1
-          ? claims[0].name.split(" ")[0]
-          : `${claims[0].name.split(" ")[0]} +${claims.length - 1}`;
+    const displayNames = claims.map((c) => c.name.trim());
 
     return (
       <g
@@ -106,7 +101,7 @@ export const Blueprint2D: React.FC<Blueprint2DProps> = ({
         />
         <text
           x={0}
-          y={-5}
+          y={displayNames.length > 1 ? -11 : -5}
           textAnchor="middle"
           fontSize="12"
           fontWeight="700"
@@ -115,16 +110,26 @@ export const Blueprint2D: React.FC<Blueprint2DProps> = ({
         >
           {String(desk.id).padStart(2, "0")}
         </text>
-        <text
-          x={0}
-          y={12}
-          textAnchor="middle"
-          fontSize="11"
-          fontWeight={claims.length > 0 ? "700" : "500"}
-          fill={claims.length > 0 ? textColor : "#7A766E"}
-        >
-          {firstLabel.slice(0, 10)}
-        </text>
+        {displayNames.length === 0 ? (
+          <text x={0} y={12} textAnchor="middle" fontSize="11" fontWeight="500" fill="#7A766E">
+            Liber
+          </text>
+        ) : (
+          <text
+            x={0}
+            y={displayNames.length > 1 ? 3 : 12}
+            textAnchor="middle"
+            fontSize={displayNames.length > 1 ? "9.5" : "11"}
+            fontWeight="700"
+            fill={textColor}
+          >
+            {displayNames.map((nm, idx) => (
+              <tspan key={idx} x={0} dy={idx === 0 ? 0 : 10}>
+                {nm.slice(0, 11)}
+              </tspan>
+            ))}
+          </text>
+        )}
         {isContested && <circle cx={w / 2 - 6} cy={-h / 2 + 6} r={5} fill="#C44B37" />}
       </g>
     );

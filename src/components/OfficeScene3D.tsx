@@ -948,12 +948,7 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
             badgeClasses += " ring-2 ring-[#18191C] scale-105 z-20";
           }
 
-          const shortClaimant =
-            claims.length === 0
-              ? null
-              : claims.length === 1
-                ? claims[0].name.split(" ")[0]
-                : `${claims[0].name.split(" ")[0]} +${claims.length - 1}`;
+          const isMulti = claims.length > 1;
 
           return (
             <button
@@ -965,15 +960,23 @@ export const OfficeScene3D: React.FC<OfficeScene3DProps> = ({
               onClick={() => onSelectDesk(desk.id)}
               onMouseEnter={() => onHoverDesk(desk.id)}
               onMouseLeave={() => onHoverDesk(null)}
-              className={`absolute top-0 left-0 flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] shadow-xs backdrop-blur-xs transition-[border-color,transform] cursor-pointer ${badgeClasses}`}
+              className={`absolute top-0 left-0 flex items-center gap-1.5 border px-2 py-0.5 text-[11px] shadow-xs backdrop-blur-xs transition-[border-color,transform] cursor-pointer ${
+                isMulti ? "rounded-xl py-1 items-start" : "rounded-full"
+              } ${badgeClasses}`}
               style={{ opacity: 0 }}
             >
-              <span className="font-mono-num font-bold">{numStr}</span>
-              {shortClaimant && (
-                <span className="max-w-[74px] truncate font-semibold">{shortClaimant}</span>
+              <span className="font-mono-num font-bold leading-tight">{numStr}</span>
+              {claims.length > 0 && (
+                <span className="flex flex-col text-left leading-tight">
+                  {claims.map((c) => (
+                    <span key={c.claimId} className="max-w-[110px] truncate font-semibold">
+                      {c.name}
+                    </span>
+                  ))}
+                </span>
               )}
               {isContested && (
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#C44B37]" />
+                <span className="mt-1 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#C44B37]" />
               )}
             </button>
           );
