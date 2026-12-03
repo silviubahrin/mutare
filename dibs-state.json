@@ -1,5 +1,13 @@
 {
-  "claims": {},
+  "claims": {
+    "8df42647-1f2": {
+      "claimId": "8df42647-1f2",
+      "deskId": 17,
+      "name": "silviu",
+      "createdAt": 1796297246753,
+      "updatedAt": 1796297246753
+    }
+  },
   "tombstones": {
     "qa-test-001": 1796296943265,
     "24e04d80-3b6": 1796297058196
