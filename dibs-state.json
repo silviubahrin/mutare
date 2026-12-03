@@ -104,6 +104,13 @@
       "name": "Paul",
       "createdAt": 1796301538114,
       "updatedAt": 1796301538114
+    },
+    "4c6c406b-766": {
+      "claimId": "4c6c406b-766",
+      "deskId": 17,
+      "name": "Furnea",
+      "createdAt": 1796301543000,
+      "updatedAt": 1796301543000
     }
   },
   "tombstones": {
