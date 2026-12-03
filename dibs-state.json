@@ -55,6 +55,13 @@
       "name": "Andrea Moca",
       "createdAt": 1796297604826,
       "updatedAt": 1796297604826
+    },
+    "3b3ad5ad-0e0": {
+      "claimId": "3b3ad5ad-0e0",
+      "deskId": 8,
+      "name": "Andrea Moca",
+      "createdAt": 1796297606693,
+      "updatedAt": 1796297606693
     }
   },
   "tombstones": {
