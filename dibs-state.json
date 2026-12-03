@@ -146,6 +146,13 @@
       "name": "Silviu",
       "createdAt": 1796305964013,
       "updatedAt": 1796305964013
+    },
+    "cd2f9fb2-f59": {
+      "claimId": "cd2f9fb2-f59",
+      "deskId": 17,
+      "name": "Alex",
+      "createdAt": 1796305968524,
+      "updatedAt": 1796305968524
     }
   },
   "tombstones": {
