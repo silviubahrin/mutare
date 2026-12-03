@@ -118,6 +118,13 @@
       "name": "Rares",
       "createdAt": 1796301548907,
       "updatedAt": 1796301548907
+    },
+    "cdc14d15-3f0": {
+      "claimId": "cdc14d15-3f0",
+      "deskId": 17,
+      "name": "Andrea",
+      "createdAt": 1796301555282,
+      "updatedAt": 1796301555282
     }
   },
   "tombstones": {
