@@ -6,6 +6,13 @@
       "name": "silviu",
       "createdAt": 1796297246753,
       "updatedAt": 1796297246753
+    },
+    "88afc97e-17b": {
+      "claimId": "88afc97e-17b",
+      "deskId": 17,
+      "name": "test1",
+      "createdAt": 1796297323244,
+      "updatedAt": 1796297323244
     }
   },
   "tombstones": {
