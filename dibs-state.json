@@ -118,6 +118,13 @@
       "name": "Ch AFleks",
       "createdAt": 1796298115668,
       "updatedAt": 1796298115668
+    },
+    "d4edbef0-30f": {
+      "claimId": "d4edbef0-30f",
+      "deskId": 17,
+      "name": "Alexandru cel Mare",
+      "createdAt": 1796298129048,
+      "updatedAt": 1796298129048
     }
   },
   "tombstones": {
