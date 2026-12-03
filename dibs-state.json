@@ -41,6 +41,13 @@
       "name": "Dan",
       "createdAt": 1796297595929,
       "updatedAt": 1796297595929
+    },
+    "0ebfa595-ebd": {
+      "claimId": "0ebfa595-ebd",
+      "deskId": 4,
+      "name": "Ralu",
+      "createdAt": 1796297597117,
+      "updatedAt": 1796297597117
     }
   },
   "tombstones": {
