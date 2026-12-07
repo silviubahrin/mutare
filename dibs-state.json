@@ -146,6 +146,13 @@
       "name": "Ionel Adrian Pop",
       "createdAt": 1796627826286,
       "updatedAt": 1796627826286
+    },
+    "07d048c5-8bf": {
+      "claimId": "07d048c5-8bf",
+      "deskId": 10,
+      "name": "Ela",
+      "createdAt": 1796632774698,
+      "updatedAt": 1796632774698
     }
   },
   "tombstones": {
